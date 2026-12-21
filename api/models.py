@@ -25,13 +25,12 @@ class TrieuChung(models.Model):
         managed = False
         db_table = "TrieuChung"
 
-class Benh_TrieuChung(models.Model):
-    ten_benh = models.ForeignKey(Benh, on_delete=models.DO_NOTHING, db_column="ten_benh", to_field="ten_benh")
-    ten_trieu_chung = models.ForeignKey(TrieuChung, on_delete=models.DO_NOTHING, db_column="ten_trieu_chung", to_field="ten_trieu_chung")
-    tan_suat = models.FloatField(default=0.0, db_column="tan_suat")
+class MauHuanLuyen(models.Model):
+    benh_du_doan = models.ForeignKey(Benh,on_delete=models.DO_NOTHING,db_column="benh_du_doan",to_field="ten_benh")
+    danh_sach_trieu_chung = models.TextField(db_column="danh_sach_trieu_chung")
     class Meta:
         managed = False
-        db_table = "Benh_TrieuChung"
+        db_table = "MauHuanLuyen"
 
 class LichSuDuDoan(models.Model):
     id = models.AutoField(primary_key=True, db_column="id")
