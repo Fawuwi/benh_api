@@ -26,6 +26,7 @@ class TrieuChung(models.Model):
         db_table = "TrieuChung"
 
 class MauHuanLuyen(models.Model):
+    id = models.AutoField(primary_key=True, db_column="id")
     benh_du_doan = models.ForeignKey(Benh,on_delete=models.DO_NOTHING,db_column="benh_du_doan",to_field="ten_benh")
     danh_sach_trieu_chung = models.TextField(db_column="danh_sach_trieu_chung")
     class Meta:

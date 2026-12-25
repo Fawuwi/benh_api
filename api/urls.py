@@ -19,4 +19,8 @@ urlpatterns = [
     path("dudoan/", views.du_doan_benh_view, name="du_doan_benh"),
     path("lichsu/", views.danh_sach_lich_su_view, name="danh_sach_lich_su"),
     path("lichsu/xoa/", views.xoa_lich_su_view, name="xoa_lich_su"),
+
+    path("mauhuanluyen/them/", views.them_mau_huan_luyen_view, name="them_mau_huan_luyen"),
+    path("mauhuanluyen/xoa/", views.xoa_mau_huan_luyen_view, name="xoa_mau_huan_luyen"),
+
 ]

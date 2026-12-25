@@ -7,25 +7,17 @@ from sklearn.ensemble import RandomForestClassifier
 from .models import Benh, LichSuDuDoan, MauHuanLuyen, TrieuChung
 
 def tao_day_trieu_chung(ds_trieu_chung):
-    danh_sach_cot = list(
-        TrieuChung.objects.order_by("ten_trieu_chung").values_list(
-            "ten_trieu_chung", flat=True
-        )
-    )
+    danh_sach_cot = list(TrieuChung.objects.order_by("ten_trieu_chung").values_list("ten_trieu_chung", flat=True))
     cot_id = {}
     vi_tri = 0
     for cot in danh_sach_cot:
         cot_id[cot] = vi_tri
         vi_tri += 1
-
     n_cot = len(danh_sach_cot)
     x, y = [], []
-    for benh, ds_tc in MauHuanLuyen.objects.values_list(
-        "benh_du_doan_id", "danh_sach_trieu_chung"
-    ):
+    for benh, ds_tc in MauHuanLuyen.objects.values_list("benh_du_doan", "danh_sach_trieu_chung"):
         if not benh:
             continue
-
         if isinstance(ds_tc, list):
             ds_tc_parsed = ds_tc
         elif isinstance(ds_tc, str) and ds_tc.strip():
@@ -36,26 +28,22 @@ def tao_day_trieu_chung(ds_trieu_chung):
                 ds_tc_parsed = []
         else:
             ds_tc_parsed = []
-
         vec = [0] * n_cot
         for tc in ds_tc_parsed:
             if tc in cot_id:
                 vec[cot_id[tc]] = 1
         x.append(vec)
         y.append(benh)
-
     vec_dau_vao = [0] * n_cot
     for tc in ds_trieu_chung:
         if tc in cot_id:
             vec_dau_vao[cot_id[tc]] = 1
-
     x_arr = (
         np.empty((0, n_cot), dtype=np.float32)
         if not x
         else np.array(x, dtype=np.float32)
     )
     return x_arr, np.array(y), np.array([vec_dau_vao], dtype=np.float32)
-
 
 class DuDoanBenhSerializer(serializers.Serializer):
     trieu_chung = serializers.ListField(

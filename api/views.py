@@ -13,9 +13,10 @@ from .benh import ThemBenhSerializer,XoaBenhSerializer,SuaBenhSerializer,TimBenh
 from .trieuchung import ThemTrieuChungSerializer, XoaTrieuChungSerializer, SuaTrieuChungSerializer
 from .dudoan import DuDoanBenhSerializer
 from .lichsududoan import XoaLichSuSerializer
+from .mauhuanluyen import ThemMauHuanLuyenSerializer, XoaMauHuanLuyenSerializer
 from .phanquyen import XacThuc, IsAdmin, IsUser
 
-from .models import NguoiDung, Benh, TrieuChung, LichSuDuDoan
+from .models import NguoiDung, Benh, TrieuChung, LichSuDuDoan, MauHuanLuyen
 
 
 # TAI KHOAN
@@ -60,7 +61,7 @@ def login_view(request):
 
 # BENH
 @api_view(["GET"])
-@permission_classes([AllowAny])
+@permission_classes([IsUser | IsAdmin])
 def danh_sach_benh_view(request):
     data = Benh.objects.all()
     kq = []
@@ -74,7 +75,7 @@ def danh_sach_benh_view(request):
     return Response(kq, status=status.HTTP_200_OK)
 
 @api_view(["POST"])
-@permission_classes([AllowAny])
+@permission_classes([IsAdmin])
 def them_benh_view(request):
     serializer = ThemBenhSerializer(data=request.data)
     if not serializer.is_valid():
@@ -92,7 +93,7 @@ def them_benh_view(request):
     )
 
 @api_view(["DELETE"])
-@permission_classes([AllowAny])
+@permission_classes([IsAdmin])
 def xoa_benh_view(request):
     serializer = XoaBenhSerializer(data=request.data)
     if not serializer.is_valid():
@@ -108,7 +109,7 @@ def xoa_benh_view(request):
     )
 
 @api_view(["PUT", "PATCH"])
-@permission_classes([AllowAny])
+@permission_classes([IsAdmin])
 def sua_benh_view(request):
     serializer = SuaBenhSerializer(data=request.data)
     if not serializer.is_valid():
@@ -128,7 +129,7 @@ def sua_benh_view(request):
     )
 
 @api_view(["GET"])
-@permission_classes([AllowAny])
+@permission_classes([IsUser | IsAdmin])
 def tim_benh_theo_ten_view(request):
     serializer = TimBenhTheoTenSerializer(data=request.data)
     if not serializer.is_valid():
@@ -152,7 +153,7 @@ def tim_benh_theo_ten_view(request):
 
 #Trieu Chung
 @api_view(["GET"])
-@permission_classes([AllowAny])
+@permission_classes([IsUser | IsAdmin])
 def danh_sach_trieu_chung_view(request):
     data = TrieuChung.objects.all()
     kq = []
@@ -164,7 +165,7 @@ def danh_sach_trieu_chung_view(request):
     return Response(kq, status=status.HTTP_200_OK)
 
 @api_view(["POST"])
-@permission_classes([AllowAny])
+@permission_classes([IsAdmin])
 def them_trieu_chung_view(request):
     serializer = ThemTrieuChungSerializer(data=request.data)
     if not serializer.is_valid():
@@ -180,7 +181,7 @@ def them_trieu_chung_view(request):
     )
 
 @api_view(["DELETE"])
-@permission_classes([AllowAny])
+@permission_classes([IsAdmin])
 def xoa_trieu_chung_view(request):
     serializer = XoaTrieuChungSerializer(data=request.data)
     if not serializer.is_valid():
@@ -196,7 +197,7 @@ def xoa_trieu_chung_view(request):
     )
 
 @api_view(["PUT", "PATCH"])
-@permission_classes([AllowAny])
+@permission_classes([IsAdmin])
 def sua_trieu_chung_view(request):
     serializer = SuaTrieuChungSerializer(data=request.data)
     if not serializer.is_valid():
@@ -227,7 +228,7 @@ def du_doan_benh_view(request):
 
 #Lich Su Du Doan
 @api_view(["GET"])
-@permission_classes([IsUser])
+@permission_classes([IsUser | IsAdmin])
 def danh_sach_lich_su_view(request):
     user = request.user
     kq = []
@@ -265,6 +266,40 @@ def xoa_lich_su_view(request, lich_su_id=None):
     return Response(
         {
             "thong_bao": "Xóa lịch sử thành công.",
+            "id": id_can_xoa,
+        },
+        status=status.HTTP_200_OK,
+    )
+
+#MauHuanLuyen
+@api_view(["POST"])
+@permission_classes([IsAdmin])
+def them_mau_huan_luyen_view(request):
+    serializer = ThemMauHuanLuyenSerializer(data=request.data)
+    if serializer.is_valid():
+        mau = serializer.save()
+        return Response(
+            {
+                "thong_bao": "Thêm mẫu huấn luyện thành công.",
+                "id": mau.id,
+                "benh_du_doan": mau.benh_du_doan.ten_benh,
+                "danh_sach_trieu_chung": mau.danh_sach_trieu_chung,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(["POST"])
+@permission_classes([IsAdmin])
+def xoa_mau_huan_luyen_view(request):
+    serializer = XoaMauHuanLuyenSerializer(data=request.data)
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    id_can_xoa = serializer.validated_data["id"]
+    MauHuanLuyen.objects.filter(id=id_can_xoa).delete()
+    return Response(
+        {
+            "thong_bao": "Xóa mẫu huấn luyện thành công.",
             "id": id_can_xoa,
         },
         status=status.HTTP_200_OK,
