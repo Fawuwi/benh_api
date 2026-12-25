@@ -289,7 +289,7 @@ def them_mau_huan_luyen_view(request):
         )
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-@api_view(["POST"])
+@api_view(["DELETE"])
 @permission_classes([IsAdmin])
 def xoa_mau_huan_luyen_view(request):
     serializer = XoaMauHuanLuyenSerializer(data=request.data)
