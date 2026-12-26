@@ -34,7 +34,5 @@ class XoaMauHuanLuyenSerializer(serializers.Serializer):
     id =  serializers.IntegerField(min_value=1)
     def validate_id(self, value):
         if not MauHuanLuyen.objects.filter(id=value).exists():
-            raise serializers.ValidationError(
-                f"Không tìm thấy mẫu huấn luyện cần xóa."
-            )
+            raise serializers.ValidationError("Không tìm thấy mẫu huấn luyện cần xóa.")
         return value
