@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Benh
+from .models import Benh, MauHuanLuyen, LichSuDuDoan
 
 class ThemBenhSerializer(serializers.Serializer):
     ten_benh = serializers.CharField(max_length=200)
@@ -26,6 +26,9 @@ class XoaBenhSerializer(serializers.Serializer):
             raise serializers.ValidationError("Tên bệnh không được để trống.")
         if not Benh.objects.filter(ten_benh=value.strip()).exists():
             raise serializers.ValidationError("Không tìm thấy bệnh cần xóa.")
+        if (MauHuanLuyen.objects.filter(benh_du_doan=value.strip()).exists()
+                or LichSuDuDoan.objects.filter(ten_benh_du_doan=value.strip()).exists()):
+            raise serializers.ValidationError("Bệnh đang có trong mẫu huấn luyện hoặc lịch sử dự đoán.")
         return value.strip()
 
 class SuaBenhSerializer(serializers.Serializer):
